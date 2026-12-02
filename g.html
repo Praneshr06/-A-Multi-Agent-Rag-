@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindSparks Arcade | ThinkFix Education Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="fonts/font-awesome.min.css">
+    <script src="game_audio.js"></script>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: rgba(15, 23, 42, 0.75);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --accent-purple: #8b5cf6;
+            --accent-indigo: #6366f1;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(139, 92, 246, 0.16) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.08) 0%, transparent 60%);
+            min-height: 100vh;
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation Bar */
+        .arcade-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 28px;
+            background: rgba(9, 13, 22, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .nav-logo-box {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+        }
+
+        .nav-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+        }
+
+        .nav-title span {
+            background: linear-gradient(135deg, #a78bfa, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .stat-pill i {
+            color: var(--accent-amber);
+        }
+
+        .btn-nav {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-nav:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary-nav {
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            border: none;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary-nav:hover {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.45);
+        }
+
+        /* Hero Banner */
+        .arcade-hero {
+            text-align: center;
+            padding: 48px 20px 32px;
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #c4b5fd;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 18px;
+        }
+
+        .hero-title {
+            font-size: 38px;
+            font-weight: 800;
+            line-height: 1.2;
+            letter-spacing: -0.8px;
+            margin-bottom: 14px;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, #a78bfa 0%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-desc {
+            font-size: 16px;
+            color: var(--text-muted);
+            line-height: 1.6;
+            max-width: 620px;
+            margin: 0 auto 28px;
+        }
+
+        /* Container & Grid */
+        .arcade-container {
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 24px 60px;
+            flex: 1;
+            width: 100%;
+        }
+
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 26px;
+        }
+
+        /* Game Card */
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            backdrop-filter: blur(16px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-indigo), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(139, 92, 246, 0.35);
+            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.4), 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+
+        .game-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Card Top */
+        .card-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .game-icon-circle {
+            width: 58px;
+            height: 58px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.25);
+        }
+
+        .icon-word {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            color: white;
+        }
+
+        .icon-logic {
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            color: white;
+        }
+
+        .icon-math {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            color: white;
+        }
+
+        .badge-tag {
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-hot {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+
+        .badge-logic {
+            background: rgba(6, 182, 212, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+        }
+
+        .badge-speed {
+            background: rgba(245, 158, 11, 0.15);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .game-card-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .game-card-desc {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 18px;
+        }
+
+        .card-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 22px;
+        }
+
+        .feat-chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            padding: 4px 9px;
+            font-size: 11.5px;
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .feat-chip i {
+            color: var(--accent-purple);
+            font-size: 10px;
+        }
+
+        /* Play Button */
+        .btn-play-game {
+            width: 100%;
+            padding: 13px 20px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-play-word {
+            background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
+            box-shadow: 0 4px 14px rgba(236, 72, 153, 0.3);
+        }
+
+        .btn-play-word:hover {
+            box-shadow: 0 6px 20px rgba(236, 72, 153, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn-play-logic {
+            background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+            box-shadow: 0 4px 14px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn-play-logic:hover {
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
+            transform: scale(1.02);
+        }
+
+        .btn-play-math {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.3);
+        }
+
+        .btn-play-math:hover {
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.5);
+            transform: scale(1.02);
+        }
+
+        /* Bottom Stats Ribbon */
+        .arcade-ribbon {
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .ribbon-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .ribbon-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--accent-cyan);
+        }
+
+        .ribbon-label {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .ribbon-val {
+            font-size: 18px;
+            font-weight: 800;
+            color: white;
+        }
+
+        /* Footer */
+        .arcade-footer {
+            text-align: center;
+            padding: 20px;
+            color: #64748b;
+            font-size: 12.5px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 28px;
+            }
+            .arcade-nav {
+                padding: 12px 16px;
+            }
+            .games-grid {
+                grid-template-columns: 1fr;
+            }
+            .arcade-ribbon {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <nav class="arcade-nav">
+        <a href="index.php" class="nav-brand">
+            <div class="nav-logo-box">
+                <i class="fa fa-gamepad"></i>
+            </div>
+            <div class="nav-title">
+                Think<span>Fix</span> Games
+            </div>
+        </a>
+
+        <div class="nav-actions">
+            <div class="stat-pill" title="Your Total Arcade Score">
+                <i class="fa fa-trophy"></i>
+                <span>Score: <strong id="totalArcadeScore" style="color: white;">0</strong></span>
+            </div>
+
+            <button type="button" class="btn-nav" id="soundToggleBtn" onclick="toggleArcadeSound()" title="Sound Effects">
+                <i class="fa fa-volume-up" id="soundIcon"></i>
+            </button>
+
+            <a href="index.php" class="btn-nav btn-primary-nav">
+                <i class="fa fa-arrow-left"></i> Dashboard
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Header -->
+    <header class="arcade-hero">
+        <div class="hero-badge">
+            <i class="fa fa-bolt"></i> Learning &amp; Aptitude Arena
+        </div>
+        <h1 class="hero-title">Sharpen Your <span>Brain &amp; Logic</span> Skills</h1>
+        <p class="hero-desc">
+            Challenge yourself with interactive vocabulary puzzles, fast-paced aptitude riddles, and rapid mental math sprints designed to boost cognition and retention.
+        </p>
+    </header>
+
+    <!-- Games Arena Grid -->
+    <main class="arcade-container">
+        <div class="games-grid">
+            
+            <!-- Game 1: Word Guessing Master -->
+            <div class="game-card">
+                <div>
+                    <div class="card-header-row">
+                        <div class="game-icon-circle icon-word">
+                            <i class="fa fa-font"></i>
+                        </div>
+                        <span class="badge-tag badge-hot">🔥 Popular</span>
+                    </div>
+
+                    <h2 class="game-card-title">Word Master</h2>
+                    <p class="game-card-desc">
+                        Decode hidden terms across Programming, Science, and World Trivia using category clues and deductive word-slot guessing.
+                    </p>
+
+                    <div class="card-features">
+                        <span class="feat-chip"><i class="fa fa-check-circle"></i> 60+ Tech Clues</span>
+                        <span class="feat-chip"><i class="fa fa-heart"></i> 6 Lives Mode</span>
+                        <span class="feat-chip"><i class="fa fa-keyboard-o"></i> Virtual Keyboard</span>
+                    </div>
+                </div>
+
+                <div>
+                    <a href="game.html" class="btn-play-game btn-play-word" onclick="tfAudio.playPop()">
+                        <i class="fa fa-play"></i> Play Word Master
+                    </a>
+                </div>
+            </div>
+
+            <!-- Game 2: Logical Aptitude Sprint -->
+            <div class="game-card">
+                <div>
+                    <div class="card-header-row">
+                        <div class="game-icon-circle icon-logic">
+                            <i class="fa fa-lightbulb-o"></i>
+                        </div>
+                        <span class="badge-tag badge-logic">⚡ Speed Sprint</span>
+                    </div>
+
+                    <h2 class="game-card-title">Logic Matrix</h2>
+                    <p class="game-card-desc">
+                        Fast-paced reasoning sprint! Solve number sequences, blood relations, letter analogies, and coding puzzles against a 20s countdown.
+                    </p>
+
+                    <div class="card-features">
+                        <span class="feat-chip"><i class="fa fa-clock-o"></i> 20s Timer</span>
+                        <span class="feat-chip"><i class="fa fa-fire"></i> Multiplier Streaks</span>
+                        <span class="feat-chip"><i class="fa fa-cubes"></i> 4 Multiple Choice</span>
+                    </div>
+                </div>
+
+                <div>
+                    <a href="game1.html" class="btn-play-game btn-play-logic" onclick="tfAudio.playPop()">
+                        <i class="fa fa-play"></i> Play Logic Matrix
+                    </a>
+                </div>
+            </div>
+
+            <!-- Game 3: Speed Math Blitz -->
+            <div class="game-card">
+                <div>
+                    <div class="card-header-row">
+                        <div class="game-icon-circle icon-math">
+                            <i class="fa fa-calculator"></i>
+                        </div>
+                        <span class="badge-tag badge-speed">⏱️ 60s Blitz</span>
+                    </div>
+
+                    <h2 class="game-card-title">Speed Math Blitz</h2>
+                    <p class="game-card-desc">
+                        Power up mental calculation reflexes with rapid-fire arithmetic, fractions, percentages, and algebra equations.
+                    </p>
+
+                    <div class="card-features">
+                        <span class="feat-chip"><i class="fa fa-bolt"></i> Rapid Fire</span>
+                        <span class="feat-chip"><i class="fa fa-trophy"></i> High Score</span>
+                        <span class="feat-chip"><i class="fa fa-plus"></i> Arithmetic</span>
+                    </div>
+                </div>
+
+                <div>
+                    <a href="game1.html?mode=math" class="btn-play-game btn-play-math" onclick="tfAudio.playPop()">
+                        <i class="fa fa-play"></i> Play Math Blitz
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Stats & Achievements Ribbon -->
+        <div class="arcade-ribbon">
+            <div class="ribbon-item">
+                <div class="ribbon-icon"><i class="fa fa-gamepad"></i></div>
+                <div>
+                    <div class="ribbon-label">Games Played</div>
+                    <div class="ribbon-val" id="totalGamesPlayed">0</div>
+                </div>
+            </div>
+
+            <div class="ribbon-item">
+                <div class="ribbon-icon"><i class="fa fa-fire" style="color: var(--accent-rose);"></i></div>
+                <div>
+                    <div class="ribbon-label">Best Streak</div>
+                    <div class="ribbon-val" id="bestStreakVal">0</div>
+                </div>
+            </div>
+
+            <div class="ribbon-item">
+                <div class="ribbon-icon"><i class="fa fa-star" style="color: var(--accent-amber);"></i></div>
+                <div>
+                    <div class="ribbon-label">Accuracy Rating</div>
+                    <div class="ribbon-val" id="accuracyRating">100%</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="arcade-footer">
+        ThinkFix Education Arcade • Built for Mind Engagement &amp; Active Learning
+    </footer>
+
+    <script>
+        function loadArcadeStats() {
+            const wordScore = parseInt(localStorage.getItem('tf_word_score') || '0', 10);
+            const logicScore = parseInt(localStorage.getItem('tf_logic_score') || '0', 10);
+            const mathScore = parseInt(localStorage.getItem('tf_math_score') || '0', 10);
+            const total = wordScore + logicScore + mathScore;
+            
+            const totalPlayed = parseInt(localStorage.getItem('tf_games_played') || '0', 10);
+            const bestStreak = parseInt(localStorage.getItem('tf_best_streak') || '0', 10);
+
+            document.getElementById('totalArcadeScore').innerText = total.toLocaleString();
+            document.getElementById('totalGamesPlayed').innerText = totalPlayed.toLocaleString();
+            document.getElementById('bestStreakVal').innerText = bestStreak + ' 🔥';
+
+            // Sound UI state
+            updateSoundIcon();
+        }
+
+        function toggleArcadeSound() {
+            if (window.tfAudio) {
+                const muted = window.tfAudio.toggleMute();
+                updateSoundIcon();
+                if (!muted) {
+                    window.tfAudio.playPop();
+                }
+            }
+        }
+
+        function updateSoundIcon() {
+            const icon = document.getElementById('soundIcon');
+            const isMuted = localStorage.getItem('tf_game_muted') === 'true';
+            if (icon) {
+                icon.className = isMuted ? 'fa fa-volume-off' : 'fa fa-volume-up';
+                icon.style.color = isMuted ? '#ef4444' : '#ffffff';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadArcadeStats);
+    </script>
+</body>
+</html>

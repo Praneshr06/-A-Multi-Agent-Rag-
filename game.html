@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Master | ThinkFix Education Games</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="fonts/font-awesome.min.css">
+    <script src="game_audio.js"></script>
+    <script src="words.js"></script>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --card-bg: rgba(15, 23, 42, 0.85);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --accent-pink: #ec4899;
+            --accent-purple: #8b5cf6;
+            --accent-indigo: #6366f1;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 90% 80%, rgba(139, 92, 246, 0.18) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.06) 0%, transparent 60%);
+            min-height: 100vh;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px;
+            user-select: none;
+        }
+
+        /* Game Header Navigation */
+        .game-top-bar {
+            width: 100%;
+            max-width: 680px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .btn-back-hub {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-back-hub:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: white;
+            transform: translateX(-2px);
+        }
+
+        .game-stats-pills {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill-stat {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pill-sound {
+            cursor: pointer;
+            padding: 8px 12px;
+        }
+
+        /* Main Game Box */
+        .game-box {
+            width: 100%;
+            max-width: 680px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 30px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5), 0 0 30px rgba(236, 72, 153, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Category & Life Meter Row */
+        .meta-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .category-badge {
+            background: rgba(236, 72, 153, 0.15);
+            border: 1px solid rgba(236, 72, 153, 0.3);
+            color: #f472b6;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .life-meter {
+            display: flex;
+            gap: 4px;
+            font-size: 18px;
+        }
+
+        .heart-icon {
+            color: var(--accent-rose);
+            filter: drop-shadow(0 2px 4px rgba(244, 63, 94, 0.4));
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .heart-lost {
+            opacity: 0.25;
+            filter: grayscale(1);
+            transform: scale(0.85);
+        }
+
+        /* Word Inputs Area */
+        .word-slots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 28px;
+            min-height: 64px;
+        }
+
+        .letter-slot {
+            width: 54px;
+            height: 62px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 800;
+            color: white;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.3);
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .letter-slot.filled {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.35), rgba(236, 72, 153, 0.35));
+            border-color: var(--accent-pink);
+            transform: translateY(-3px) scale(1.04);
+            box-shadow: 0 8px 16px rgba(236, 72, 153, 0.25);
+            color: #ffffff;
+        }
+
+        /* Clue Box */
+        .clue-box {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--card-border);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .clue-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            color: var(--accent-purple);
+            margin-bottom: 4px;
+        }
+
+        .clue-text {
+            font-size: 15px;
+            color: var(--text-main);
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        /* Wrong Letters Chips */
+        .wrong-tray {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 22px;
+            min-height: 32px;
+            flex-wrap: wrap;
+        }
+
+        .wrong-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .wrong-chip {
+            background: rgba(244, 63, 94, 0.15);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: #fb7185;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+        }
+
+        /* Virtual Keyboard */
+        .keyboard-grid {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .kb-row {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+        }
+
+        .kb-key {
+            min-width: 44px;
+            height: 48px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            color: white;
+            font-size: 16px;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        }
+
+        .kb-key:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.16);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .kb-key:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .kb-key.correct {
+            background: linear-gradient(135deg, #059669, #10b981) !important;
+            border-color: #34d399 !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            color: white;
+            cursor: default;
+        }
+
+        .kb-key.wrong {
+            background: rgba(255, 255, 255, 0.02) !important;
+            border-color: rgba(255, 255, 255, 0.03) !important;
+            color: rgba(255, 255, 255, 0.2) !important;
+            cursor: not-allowed;
+            box-shadow: none;
+            text-decoration: line-through;
+        }
+
+        /* Action Buttons */
+        .bottom-actions {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            margin-top: 24px;
+        }
+
+        .btn-game-action {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-restart {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+        }
+
+        .btn-restart:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .btn-skip {
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .btn-skip:hover {
+            box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4);
+            transform: translateY(-1px);
+        }
+
+        /* Modal Popup */
+        .game-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(9, 13, 22, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .game-modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .game-modal-card {
+            background: #0f172a;
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 32px 28px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+        }
+
+        .game-modal-overlay.active .game-modal-card {
+            transform: scale(1);
+        }
+
+        .modal-icon-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+        }
+
+        .icon-win {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4);
+        }
+
+        .icon-lose {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: white;
+            box-shadow: 0 8px 24px rgba(244, 63, 94, 0.4);
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .modal-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .solution-tag {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--card-border);
+            padding: 10px 16px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: inline-block;
+        }
+
+        .solution-tag span {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 20px;
+            font-weight: 800;
+            color: #38bdf8;
+            letter-spacing: 2px;
+        }
+
+        .btn-modal-next {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--accent-indigo), var(--accent-purple));
+            color: white;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+            transition: all 0.2s ease;
+        }
+
+        .btn-modal-next:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Confetti canvas */
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        @media (max-width: 480px) {
+            .letter-slot {
+                width: 42px;
+                height: 50px;
+                font-size: 22px;
+            }
+            .kb-key {
+                min-width: 30px;
+                height: 42px;
+                font-size: 14px;
+            }
+            .game-box {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <div class="game-top-bar">
+        <a href="g.html" class="btn-back-hub" onclick="tfAudio.playPop()">
+            <i class="fa fa-arrow-left"></i> Arcade Hub
+        </a>
+
+        <div class="game-stats-pills">
+            <div class="pill-stat">
+                <i class="fa fa-fire" style="color: var(--accent-rose);"></i>
+                <span>Streak: <strong id="streakDisplay">0</strong></span>
+            </div>
+            <div class="pill-stat">
+                <i class="fa fa-trophy" style="color: var(--accent-amber);"></i>
+                <span>Score: <strong id="scoreDisplay">0</strong></span>
+            </div>
+            <div class="pill-stat pill-sound" onclick="toggleSound()" title="Sound toggle">
+                <i class="fa fa-volume-up" id="gameSoundIcon"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Container -->
+    <div class="game-box">
+        
+        <!-- Category and Hearts Row -->
+        <div class="meta-row">
+            <div class="category-badge" id="categoryBadge">
+                <i class="fa fa-tag"></i> <span id="catName">Tech &amp; Coding</span>
+            </div>
+
+            <div class="life-meter" id="lifeMeter" title="Remaining Lives">
+                <!-- Hearts injected via JS -->
+            </div>
+        </div>
+
+        <!-- Word Slots -->
+        <div class="word-slots" id="wordSlots">
+            <!-- Slots injected via JS -->
+        </div>
+
+        <!-- Clue Hint Box -->
+        <div class="clue-box">
+            <div class="clue-label"><i class="fa fa-lightbulb-o"></i> Clue &amp; Definition</div>
+            <div class="clue-text" id="clueText">Loading clue...</div>
+        </div>
+
+        <!-- Wrong Letters Tray -->
+        <div class="wrong-tray" id="wrongTray">
+            <span class="wrong-label">Misses:</span>
+            <!-- Wrong chips injected via JS -->
+        </div>
+
+        <!-- Virtual Keyboard -->
+        <div class="keyboard-grid" id="virtualKeyboard">
+            <div class="kb-row" id="kbRow1"></div>
+            <div class="kb-row" id="kbRow2"></div>
+            <div class="kb-row" id="kbRow3"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="bottom-actions">
+            <button class="btn-game-action btn-restart" onclick="restartWord()">
+                <i class="fa fa-refresh"></i> Reset Word
+            </button>
+            <button class="btn-game-action btn-skip" onclick="skipWord()">
+                <i class="fa fa-forward"></i> Next Word
+            </button>
+        </div>
+    </div>
+
+    <!-- Victory / Defeat Modal -->
+    <div class="game-modal-overlay" id="gameModal">
+        <div class="game-modal-card">
+            <div class="modal-icon-circle" id="modalIcon">
+                <i class="fa fa-check"></i>
+            </div>
+            <h2 class="modal-title" id="modalTitle">Brilliant!</h2>
+            <p class="modal-subtitle" id="modalSubtitle">You decoded the mystery term in record time!</p>
+            
+            <div class="solution-tag">
+                <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 2px;">Target Word</div>
+                <span id="modalSolutionWord">PYTHON</span>
+            </div>
+
+            <button class="btn-modal-next" onclick="closeModalAndNext()">
+                <i class="fa fa-play"></i> Continue Challenge
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentWord = "";
+        let currentCategory = "";
+        let currentHint = "";
+        let maxLives = 6;
+        let livesLeft = 6;
+        let guessedLetters = new Set();
+        let wrongLetters = [];
+        let streak = parseInt(localStorage.getItem('tf_word_streak') || '0', 10);
+        let score = parseInt(localStorage.getItem('tf_word_score') || '0', 10);
+
+        const QWERTY_LAYOUT = [
+            ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+            ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+            ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+        ];
+
+        function initKeyboard() {
+            QWERTY_LAYOUT.forEach((row, idx) => {
+                const rowEl = document.getElementById(`kbRow${idx + 1}`);
+                rowEl.innerHTML = '';
+                row.forEach(letter => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'kb-key';
+                    btn.id = `key_${letter}`;
+                    btn.innerText = letter;
+                    btn.onclick = () => handleGuess(letter);
+                    rowEl.appendChild(btn);
+                });
+            });
+        }
+
+        function loadNewWord() {
+            if (typeof wordList === 'undefined' || !wordList.length) return;
+
+            const item = wordList[Math.floor(Math.random() * wordList.length)];
+            currentWord = item.word.toLowerCase();
+            currentHint = item.hint;
+            currentCategory = item.category || "🎯 General Trivia";
+            
+            livesLeft = maxLives;
+            guessedLetters.clear();
+            wrongLetters = [];
+
+            document.getElementById('catName').innerText = currentCategory;
+            document.getElementById('clueText').innerText = currentHint;
+            document.getElementById('streakDisplay').innerText = streak;
+            document.getElementById('scoreDisplay').innerText = score;
+
+            renderLives();
+            renderSlots();
+            renderWrongLetters();
+            resetKeyboardUI();
+        }
+
+        function renderLives() {
+            const meter = document.getElementById('lifeMeter');
+            meter.innerHTML = '';
+            for (let i = 0; i < maxLives; i++) {
+                const span = document.createElement('span');
+                span.className = `heart-icon ${i < livesLeft ? '' : 'heart-lost'}`;
+                span.innerHTML = '<i class="fa fa-heart"></i>';
+                meter.appendChild(span);
+            }
+        }
+
+        function renderSlots() {
+            const container = document.getElementById('wordSlots');
+            container.innerHTML = '';
+            for (let i = 0; i < currentWord.length; i++) {
+                const char = currentWord[i];
+                const slot = document.createElement('div');
+                slot.className = `letter-slot ${guessedLetters.has(char) ? 'filled' : ''}`;
+                slot.innerText = guessedLetters.has(char) ? char : '';
+                container.appendChild(slot);
+            }
+        }
+
+        function renderWrongLetters() {
+            const tray = document.getElementById('wrongTray');
+            if (wrongLetters.length === 0) {
+                tray.innerHTML = '<span class="wrong-label" style="opacity: 0.6;">No wrong guesses yet</span>';
+            } else {
+                tray.innerHTML = '<span class="wrong-label">Misses:</span>';
+                wrongLetters.forEach(l => {
+                    const chip = document.createElement('span');
+                    chip.className = 'wrong-chip';
+                    chip.innerText = l;
+                    tray.appendChild(chip);
+                });
+            }
+        }
+
+        function resetKeyboardUI() {
+            document.querySelectorAll('.kb-key').forEach(k => {
+                k.className = 'kb-key';
+                k.disabled = false;
+            });
+        }
+
+        function handleGuess(letter) {
+            letter = letter.toLowerCase();
+            if (guessedLetters.has(letter) || wrongLetters.includes(letter) || livesLeft <= 0) return;
+
+            const keyEl = document.getElementById(`key_${letter}`);
+
+            if (currentWord.includes(letter)) {
+                // Correct
+                guessedLetters.add(letter);
+                tfAudio.playPop();
+                if (keyEl) keyEl.classList.add('correct');
+                renderSlots();
+
+                // Check Win
+                const isWon = currentWord.split('').every(c => guessedLetters.has(c));
+                if (isWon) {
+                    handleWin();
+                }
+            } else {
+                // Incorrect
+                livesLeft--;
+                wrongLetters.push(letter);
+                tfAudio.playWrong();
+                if (keyEl) {
+                    keyEl.classList.add('wrong');
+                    keyEl.disabled = true;
+                }
+                renderLives();
+                renderWrongLetters();
+
+                // Check Loss
+                if (livesLeft <= 0) {
+                    handleLoss();
+                }
+            }
+        }
+
+        function handleWin() {
+            streak++;
+            const pointsEarned = 100 + (livesLeft * 20) + (streak * 15);
+            score += pointsEarned;
+
+            localStorage.setItem('tf_word_streak', streak);
+            localStorage.setItem('tf_word_score', score);
+            incrementGamesPlayed();
+
+            tfAudio.playWin();
+            triggerConfetti();
+
+            document.getElementById('modalIcon').className = 'modal-icon-circle icon-win';
+            document.getElementById('modalIcon').innerHTML = '<i class="fa fa-trophy"></i>';
+            document.getElementById('modalTitle').innerText = 'Victory! +' + pointsEarned + ' pts';
+            document.getElementById('modalSubtitle').innerText = `Amazing! Streak is now 🔥 ${streak}. You solved it with ${livesLeft} lives remaining!`;
+            document.getElementById('modalSolutionWord').innerText = currentWord.toUpperCase();
+
+            document.getElementById('gameModal').classList.add('active');
+        }
+
+        function handleLoss() {
+            streak = 0;
+            localStorage.setItem('tf_word_streak', 0);
+            incrementGamesPlayed();
+
+            tfAudio.playGameOver();
+
+            document.getElementById('modalIcon').className = 'modal-icon-circle icon-lose';
+            document.getElementById('modalIcon').innerHTML = '<i class="fa fa-times"></i>';
+            document.getElementById('modalTitle').innerText = 'Out of Guesses!';
+            document.getElementById('modalSubtitle').innerText = 'Don\'t worry! Review the target word and sharpen your vocabulary for the next round.';
+            document.getElementById('modalSolutionWord').innerText = currentWord.toUpperCase();
+
+            document.getElementById('gameModal').classList.add('active');
+        }
+
+        function incrementGamesPlayed() {
+            const played = parseInt(localStorage.getItem('tf_games_played') || '0', 10) + 1;
+            localStorage.setItem('tf_games_played', played);
+            const best = parseInt(localStorage.getItem('tf_best_streak') || '0', 10);
+            if (streak > best) {
+                localStorage.setItem('tf_best_streak', streak);
+            }
+        }
+
+        function closeModalAndNext() {
+            document.getElementById('gameModal').classList.remove('active');
+            loadNewWord();
+        }
+
+        function restartWord() {
+            tfAudio.playPop();
+            livesLeft = maxLives;
+            guessedLetters.clear();
+            wrongLetters = [];
+            renderLives();
+            renderSlots();
+            renderWrongLetters();
+            resetKeyboardUI();
+        }
+
+        function skipWord() {
+            tfAudio.playPop();
+            loadNewWord();
+        }
+
+        function toggleSound() {
+            const isMuted = tfAudio.toggleMute();
+            const icon = document.getElementById('gameSoundIcon');
+            if (icon) {
+                icon.className = isMuted ? 'fa fa-volume-off' : 'fa fa-volume-up';
+                icon.style.color = isMuted ? '#ef4444' : '#ffffff';
+            }
+        }
+
+        // Keyboard listener
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (key >= 'a' && key <= 'z' && key.length === 1) {
+                handleGuess(key);
+            } else if (e.key === 'Enter') {
+                const modal = document.getElementById('gameModal');
+                if (modal && modal.classList.contains('active')) {
+                    closeModalAndNext();
+                }
+            }
+        });
+
+        // Confetti Generator
+        function triggerConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const pieces = [];
+            const colors = ['#ec4899', '#8b5cf6', '#3b82f6', '#10b981', '#f59e0b', '#06b6d4'];
+            for (let i = 0; i < 90; i++) {
+                pieces.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 16,
+                    vy: (Math.random() - 0.7) * 16,
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 12,
+                    life: 1
+                });
+            }
+
+            let animId;
+            function update() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = 0;
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35; // gravity
+                    p.rot += p.vRot;
+                    p.life -= 0.015;
+
+                    if (p.life > 0) {
+                        alive++;
+                        ctx.save();
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate((p.rot * Math.PI) / 180);
+                        ctx.fillStyle = p.color;
+                        ctx.globalAlpha = Math.max(0, p.life);
+                        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                        ctx.restore();
+                    }
+                });
+
+                if (alive > 0) {
+                    animId = requestAnimationFrame(update);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    cancelAnimationFrame(animId);
+                }
+            }
+            update();
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', () => {
+            initKeyboard();
+            loadNewWord();
+            toggleSound(); // sync icon
+            toggleSound(); // flip back
+        });
+    </script>
+</body>
+</html>

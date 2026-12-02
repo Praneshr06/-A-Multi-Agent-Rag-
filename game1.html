@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logic Matrix & Speed Math | ThinkFix Education Games</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="fonts/font-awesome.min.css">
+    <script src="game_audio.js"></script>
+    <style>
+        :root {
+            --bg-dark: #070a12;
+            --card-bg: rgba(15, 23, 42, 0.78);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --accent-cyan: #06b6d4;
+            --accent-sky: #38bdf8;
+            --accent-indigo: #6366f1;
+            --accent-purple: #8b5cf6;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px 40px;
+            user-select: none;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Glowing Background Background Orbs */
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.28;
+            pointer-events: none;
+            z-index: 0;
+            animation: orbFloat 14s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            top: -10%;
+            left: 10%;
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, #06b6d4, transparent 70%);
+        }
+
+        .orb-2 {
+            bottom: 5%;
+            right: 5%;
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, #8b5cf6, transparent 70%);
+            animation-delay: -5s;
+        }
+
+        .orb-3 {
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, #6366f1, transparent 75%);
+            opacity: 0.15;
+            animation-delay: -9s;
+        }
+
+        @keyframes orbFloat {
+            0% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-30px) scale(1.08); }
+            100% { transform: translateY(20px) scale(0.95); }
+        }
+
+        /* Top Bar Navigation */
+        .game-top-bar {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-back-hub {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 9px 16px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+            transition: all 0.25s ease;
+        }
+
+        .btn-back-hub:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(6, 182, 212, 0.4);
+            color: white;
+            transform: translateX(-3px);
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2);
+        }
+
+        .game-stats-pills {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .pill-stat {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--card-border);
+            padding: 7px 14px;
+            border-radius: 24px;
+            font-size: 13.5px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .pill-streak {
+            color: #fb923c;
+            border-color: rgba(251, 146, 60, 0.35);
+        }
+
+        .pill-score {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.35);
+        }
+
+        .pill-sound {
+            cursor: pointer;
+            padding: 8px 14px;
+            color: var(--text-main);
+            transition: all 0.2s ease;
+        }
+
+        .pill-sound:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(1.05);
+        }
+
+        /* Mode Switcher Tabs */
+        .mode-switcher {
+            display: flex;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--card-border);
+            padding: 5px;
+            border-radius: 16px;
+            margin-bottom: 22px;
+            width: 100%;
+            max-width: 800px;
+            position: relative;
+            z-index: 10;
+            gap: 6px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .mode-tab {
+            flex: 1;
+            padding: 11px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-muted);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: all 0.25s ease;
+        }
+
+        .mode-tab.active {
+            color: white;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.35) 0%, rgba(99, 102, 241, 0.45) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.45);
+            box-shadow: 0 4px 18px rgba(6, 182, 212, 0.25);
+        }
+
+        .mode-tab.active.tab-math {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.35) 0%, rgba(239, 68, 68, 0.45) 100%);
+            border-color: rgba(245, 158, 11, 0.45);
+            box-shadow: 0 4px 18px rgba(245, 158, 11, 0.25);
+        }
+
+        /* Main Game Arena Card */
+        .arena-card {
+            width: 100%;
+            max-width: 800px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            backdrop-filter: blur(24px);
+            padding: 30px 32px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6), 0 0 40px rgba(6, 182, 212, 0.08);
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            position: relative;
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .arena-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #06b6d4, #6366f1, #ec4899);
+        }
+
+        /* Streak Notification Banner */
+        .streak-toast {
+            position: absolute;
+            top: 16px;
+            right: 28px;
+            background: linear-gradient(135deg, #fb923c, #f43f5e);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 6px 20px rgba(251, 146, 60, 0.45);
+            animation: bounceToast 0.45s ease;
+            z-index: 20;
+        }
+
+        @keyframes bounceToast {
+            0% { transform: scale(0.6); opacity: 0; }
+            60% { transform: scale(1.12); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Question Meta & Circular Timer Row */
+        .question-meta-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .meta-tags {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .category-chip {
+            background: rgba(6, 182, 212, 0.12);
+            color: #38bdf8;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .difficulty-chip {
+            background: rgba(16, 185, 129, 0.12);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .q-number-pill {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Circular Countdown Timer */
+        .timer-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .timer-circle-box {
+            position: relative;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+            width: 56px;
+            height: 56px;
+        }
+
+        .timer-bg-circle {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 4.5;
+        }
+
+        .timer-progress-circle {
+            fill: none;
+            stroke: var(--accent-cyan);
+            stroke-width: 4.5;
+            stroke-linecap: round;
+            stroke-dasharray: 138;
+            stroke-dashoffset: 0;
+            transition: stroke-dashoffset 0.25s linear, stroke 0.3s ease;
+        }
+
+        .timer-seconds-text {
+            position: absolute;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 16px;
+            font-weight: 800;
+            color: white;
+        }
+
+        .timer-danger .timer-progress-circle {
+            stroke: var(--accent-rose);
+            animation: pulseDanger 0.6s infinite alternate;
+        }
+
+        .timer-danger .timer-seconds-text {
+            color: #fb7185;
+        }
+
+        @keyframes pulseDanger {
+            from { opacity: 0.65; }
+            to { opacity: 1; transform: scale(1.03); }
+        }
+
+        /* Clue / Challenge Prompt Box */
+        .clue-box {
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 24px 26px;
+            position: relative;
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .clue-label {
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .clue-text {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.55;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+        }
+
+        /* 4 Multiple Choice Option Cards Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 16px;
+            padding: 18px 20px;
+            color: var(--text-main);
+            font-size: 16.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-align: left;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            outline: none;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.09);
+            border-color: rgba(6, 182, 212, 0.45);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35), 0 0 15px rgba(6, 182, 212, 0.15);
+        }
+
+        .option-key {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            font-weight: 800;
+            color: #94a3b8;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not(:disabled) .option-key {
+            background: var(--accent-cyan);
+            color: #070a12;
+            border-color: var(--accent-cyan);
+        }
+
+        .option-label {
+            flex: 1;
+            word-break: break-word;
+        }
+
+        /* Option Feedback States */
+        .option-btn.correct {
+            background: rgba(16, 185, 129, 0.22) !important;
+            border-color: #10b981 !important;
+            color: #34d399 !important;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.35) !important;
+        }
+
+        .option-btn.correct .option-key {
+            background: #10b981 !important;
+            color: white !important;
+        }
+
+        .option-btn.wrong {
+            background: rgba(244, 63, 94, 0.22) !important;
+            border-color: #f43f5e !important;
+            color: #fb7185 !important;
+            animation: shakeError 0.4s ease-in-out;
+        }
+
+        .option-btn.wrong .option-key {
+            background: #f43f5e !important;
+            color: white !important;
+        }
+
+        .option-btn.dimmed {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        @keyframes shakeError {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        /* Manual Quick Input Drawer */
+        .manual-input-box {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 8px 14px;
+        }
+
+        .manual-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            outline: none;
+            padding: 8px 10px;
+        }
+
+        .manual-input::placeholder {
+            color: rgba(255, 255, 255, 0.32);
+        }
+
+        .btn-submit-text {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-indigo));
+            color: white;
+            border: none;
+            padding: 9px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit-text:hover {
+            opacity: 0.92;
+            transform: scale(1.02);
+        }
+
+        /* Explanation & Step-by-Step Breakdown */
+        .explanation-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            border-radius: 18px;
+            padding: 20px 24px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            animation: fadeIn 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .exp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .exp-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #38bdf8;
+        }
+
+        .exp-body {
+            font-size: 14.5px;
+            color: #cbd5e1;
+            line-height: 1.65;
+        }
+
+        .exp-footer {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            margin-top: 6px;
+        }
+
+        .btn-next-q {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 12px;
+            font-size: 14.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+        }
+
+        .btn-next-q:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 22px rgba(16, 185, 129, 0.5);
+        }
+
+        /* Round Complete / Victory Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.88);
+            backdrop-filter: blur(12px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 28px;
+            max-width: 480px;
+            width: 100%;
+            padding: 36px 30px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85);
+            position: relative;
+        }
+
+        .modal-trophy {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            color: white;
+            box-shadow: 0 10px 28px rgba(245, 158, 11, 0.45);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            letter-spacing: -0.5px;
+        }
+
+        .modal-desc {
+            font-size: 14.5px;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .modal-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin: 6px 0;
+        }
+
+        .modal-stat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 14px 8px;
+        }
+
+        .stat-box-val {
+            font-size: 22px;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: white;
+        }
+
+        .stat-box-lbl {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-top: 3px;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .btn-modal-action {
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary-action {
+            background: linear-gradient(135deg, #06b6d4, #6366f1);
+            color: white;
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-primary-action:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 22px rgba(6, 182, 212, 0.55);
+        }
+
+        .btn-secondary-action {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid var(--card-border);
+        }
+
+        .btn-secondary-action:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 1001;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .clue-text {
+                font-size: 17px;
+            }
+            .arena-card {
+                padding: 20px 18px;
+            }
+            .pill-streak, .pill-score {
+                font-size: 12px;
+                padding: 5px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glowing Orbs -->
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- Top Bar Navigation -->
+    <header class="game-top-bar">
+        <a href="g.html" class="btn-back-hub" onclick="if(window.tfAudio) tfAudio.playPop()">
+            <i class="fa-solid fa-arrow-left"></i> Arcade Hub
+        </a>
+
+        <div class="game-stats-pills">
+            <div class="pill-stat pill-streak" title="Active Consecutive Streak">
+                <i class="fa-solid fa-fire"></i>
+                <span>Streak: <strong id="currentStreak">0</strong></span>
+            </div>
+
+            <div class="pill-stat pill-score" title="Total Mode Score">
+                <i class="fa-solid fa-trophy"></i>
+                <span>Score: <strong id="currentScore">0</strong></span>
+            </div>
+
+            <button type="button" class="pill-stat pill-sound" id="soundBtn" onclick="toggleMuteSound()" title="Toggle Sound">
+                <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Mode Switcher Tabs -->
+    <nav class="mode-switcher">
+        <button type="button" class="mode-tab active" id="tabLogic" onclick="switchMode('logic')">
+            <i class="fa-solid fa-brain"></i> Logic Matrix (20s)
+        </button>
+        <button type="button" class="mode-tab" id="tabMath" onclick="switchMode('math')">
+            <i class="fa-solid fa-bolt"></i> Speed Math Blitz (15s)
+        </button>
+    </nav>
+
+    <!-- Main Game Arena Card -->
+    <main class="arena-card">
+        
+        <div class="streak-toast" id="streakToast">
+            <i class="fa-solid fa-bolt"></i> <span id="streakToastText">3X COMBO! 🔥</span>
+        </div>
+
+        <!-- Question Meta & Circular Timer -->
+        <div class="question-meta-row">
+            <div class="meta-tags">
+                <span class="category-chip" id="categoryChip">
+                    <i class="fa-solid fa-tag"></i> Number Series
+                </span>
+                <span class="difficulty-chip" id="difficultyChip">Medium</span>
+                <span class="q-number-pill" id="qCounter">Q: 1 / 10</span>
+            </div>
+
+            <div class="timer-wrapper">
+                <div class="timer-circle-box" id="timerCircleBox">
+                    <svg class="timer-svg" viewBox="0 0 52 52">
+                        <circle class="timer-bg-circle" cx="26" cy="26" r="22"></circle>
+                        <circle class="timer-progress-circle" id="timerProgressCircle" cx="26" cy="26" r="22"></circle>
+                    </svg>
+                    <span class="timer-seconds-text" id="timerSeconds">20</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clue / Question Prompt -->
+        <div class="clue-box">
+            <div class="clue-label">
+                <i class="fa-solid fa-puzzle-piece"></i> Challenge Clue
+            </div>
+            <div class="clue-text" id="questionText">
+                Loading reasoning puzzle...
+            </div>
+        </div>
+
+        <!-- 4 Multiple Choice Options Grid -->
+        <div class="options-grid" id="optionsGrid">
+            <button class="option-btn" onclick="selectOption(0)">
+                <span class="option-key">1</span>
+                <span class="option-label" id="opt0">-</span>
+            </button>
+            <button class="option-btn" onclick="selectOption(1)">
+                <span class="option-key">2</span>
+                <span class="option-label" id="opt1">-</span>
+            </button>
+            <button class="option-btn" onclick="selectOption(2)">
+                <span class="option-key">3</span>
+                <span class="option-label" id="opt2">-</span>
+            </button>
+            <button class="option-btn" onclick="selectOption(3)">
+                <span class="option-key">4</span>
+                <span class="option-label" id="opt3">-</span>
+            </button>
+        </div>
+
+        <!-- Direct Manual Type Input -->
+        <div class="manual-input-box">
+            <input type="text" id="manualInput" class="manual-input" placeholder="Type answer or press 1, 2, 3, 4 / A, B, C, D" autocomplete="off" onkeydown="handleInputKey(event)">
+            <button type="button" class="btn-submit-text" onclick="submitManualInput()">Submit</button>
+        </div>
+
+        <!-- Step-by-Step Educational Explanation Card -->
+        <div class="explanation-card" id="explanationCard">
+            <div class="exp-header">
+                <div class="exp-title">
+                    <i class="fa-solid fa-graduation-cap"></i> Step-by-Step Logic Breakdown
+                </div>
+                <div id="expStatusBadge" style="font-weight: 800;"></div>
+            </div>
+            <div class="exp-body" id="explanationBody">
+                Explanation text...
+            </div>
+            <div class="exp-footer">
+                <button type="button" class="btn-next-q" onclick="advanceNextQuestion()">
+                    <span>Next Question</span> <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Round Complete & Summary Modal -->
+    <div class="modal-overlay" id="summaryModal">
+        <div class="modal-content">
+            <div class="modal-trophy">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 class="modal-title" id="modalTitle">Round Completed!</h2>
+            <p class="modal-desc" id="modalDesc">
+                Outstanding mental workout! Here is your performance summary:
+            </p>
+
+            <div class="modal-stats-grid">
+                <div class="modal-stat-box">
+                    <div class="stat-box-val" id="modalFinalScore" style="color: #38bdf8;">0</div>
+                    <div class="stat-box-lbl">Score</div>
+                </div>
+                <div class="modal-stat-box">
+                    <div class="stat-box-val" id="modalAccuracy" style="color: #34d399;">100%</div>
+                    <div class="stat-box-lbl">Accuracy</div>
+                </div>
+                <div class="modal-stat-box">
+                    <div class="stat-box-val" id="modalBestStreak" style="color: #fb923c;">0</div>
+                    <div class="stat-box-lbl">Best Streak</div>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-modal-action btn-primary-action" onclick="restartGame()">
+                    <i class="fa-solid fa-rotate-right"></i> Play Next Round
+                </button>
+                <button type="button" class="btn-modal-action btn-secondary-action" onclick="toggleGameMode()">
+                    <i class="fa-solid fa-arrow-right-arrow-left"></i> <span id="btnSwitchModeText">Switch to Math Blitz</span>
+                </button>
+                <a href="g.html" class="btn-modal-action btn-secondary-action">
+                    <i class="fa-solid fa-house"></i> Back to Arcade Hub
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           LOGICAL REASONING QUESTION BANK (40+ Diverse Items)
+           ========================================================================== */
+        const LOGIC_QUESTIONS = [
+            {
+                clue: "John's mother is the sister of Peter. Peter is the father of Sam. How is John related to Sam?",
+                answer: "Cousin",
+                options: ["Brother", "Cousin", "Uncle", "Nephew"],
+                category: "👥 Blood Relations",
+                difficulty: "Medium",
+                explanation: "John's mother and Peter are siblings. Since Peter is Sam's father, John's mother is Sam's aunt. Therefore, John and Sam are first cousins."
+            },
+            {
+                clue: "What comes next in the letter series: A, C, F, J, O, ?",
+                answer: "U",
+                options: ["T", "U", "V", "S"],
+                category: "🔤 Alphabet Series",
+                difficulty: "Easy",
+                explanation: "The step increases by +1 each time: A (+2) = C, C (+3) = F, F (+4) = J, J (+5) = O, O (+6) = U (letter 21)."
+            },
+            {
+                clue: "Find the missing number in sequence: 2, 6, 12, 20, 30, ?",
+                answer: "42",
+                options: ["40", "42", "44", "48"],
+                category: "🔢 Number Patterns",
+                difficulty: "Medium",
+                explanation: "Look at the differences: +4, +6, +8, +10, +12. Thus, 30 + 12 = 42. Alternatively: 1×2, 2×3, 3×4, 4×5, 5×6, 6×7 = 42."
+            },
+            {
+                clue: "If in a certain code, 'APPLE' is written as 'ELPPA', how is 'WORLD' written?",
+                answer: "DLROW",
+                options: ["DLROW", "WROLD", "DORWL", "ROWLD"],
+                category: "🔐 Coding & Decoding",
+                difficulty: "Easy",
+                explanation: "The letters of the word are simply reversed from right to left: W-O-R-L-D becomes D-L-R-O-W."
+            },
+            {
+                clue: "John is ranked 5th from the top and 15th from the bottom in a class. How many students are in the class?",
+                answer: "19",
+                options: ["18", "19", "20", "21"],
+                category: "📊 Ranking & Order",
+                difficulty: "Easy",
+                explanation: "Total students = (Rank from top + Rank from bottom) - 1 = (5 + 15) - 1 = 19."
+            },
+            {
+                clue: "What comes next in the reverse series: Z, X, U, Q, L, ?",
+                answer: "F",
+                options: ["G", "F", "E", "H"],
+                category: "🔤 Alphabet Series",
+                difficulty: "Hard",
+                explanation: "Letters subtract consecutively: Z (-2) = X, X (-3) = U, U (-4) = Q, Q (-5) = L, L (-6) = F."
+            },
+            {
+                clue: "Find the odd one out: Dog, Cat, Rabbit, Eagle",
+                answer: "Eagle",
+                options: ["Dog", "Cat", "Rabbit", "Eagle"],
+                category: "🧩 Classification",
+                difficulty: "Easy",
+                explanation: "Dog, Cat, and Rabbit are four-legged terrestrial mammals, whereas Eagle is a winged predatory bird."
+            },
+            {
+                clue: "Which item does not belong with the rest? Apple, Orange, Mango, Carrot",
+                answer: "Carrot",
+                options: ["Apple", "Orange", "Mango", "Carrot"],
+                category: "🧩 Odd One Out",
+                difficulty: "Easy",
+                explanation: "Apple, Orange, and Mango are tree fruits, while Carrot is an underground root vegetable."
+            },
+            {
+                clue: "Father's age is twice the sum of his two children's ages. If the children are 10 and 8, what is the father's age?",
+                answer: "36",
+                options: ["34", "36", "38", "40"],
+                category: "🧠 Word Problem",
+                difficulty: "Easy",
+                explanation: "Sum of children's ages = 10 + 8 = 18. Father's age = 2 × 18 = 36."
+            },
+            {
+                clue: "What is the missing number in the square sequence: 1, 4, 9, 16, 25, ?",
+                answer: "36",
+                options: ["30", "35", "36", "49"],
+                category: "🔢 Number Patterns",
+                difficulty: "Easy",
+                explanation: "These are consecutive perfect squares: 1², 2², 3², 4², 5², and 6² = 36."
+            },
+            {
+                clue: "A clock shows 3:15. What is the angle between the hour hand and the minute hand?",
+                answer: "7.5°",
+                options: ["0°", "5.5°", "7.5°", "12°"],
+                category: "⏰ Clock & Time",
+                difficulty: "Hard",
+                explanation: "Angle = |30H - 5.5M| = |30(3) - 5.5(15)| = |90 - 82.5| = 7.5°."
+            },
+            {
+                clue: "If P is the father of Q, and Q is the mother of R, how is P related to R?",
+                answer: "Grandfather",
+                options: ["Father", "Uncle", "Grandfather", "Brother"],
+                category: "👥 Blood Relations",
+                difficulty: "Easy",
+                explanation: "Q is R's mother, and P is Q's father. Therefore, P is R's maternal grandfather."
+            },
+            {
+                clue: "Find the missing letter in the progression: B, D, G, K, ?",
+                answer: "P",
+                options: ["O", "P", "Q", "N"],
+                category: "🔤 Alphabet Series",
+                difficulty: "Medium",
+                explanation: "Alphabet index gaps: B(2) +2 = D(4), D(4) +3 = G(7), G(7) +4 = K(11), K(11) +5 = P(16)."
+            },
+            {
+                clue: "How many total squares exist on a standard 8x8 chessboard?",
+                answer: "204",
+                options: ["64", "128", "204", "256"],
+                category: "📐 Spatial Logic",
+                difficulty: "Hard",
+                explanation: "Total squares = 1² + 2² + 3² + 4² + 5² + 6² + 7² + 8² = 1 + 4 + 9 + 16 + 25 + 36 + 49 + 64 = 204."
+            },
+            {
+                clue: "Find the missing term: 5, 10, 20, 40, ?",
+                answer: "80",
+                options: ["60", "75", "80", "100"],
+                category: "🔢 Geometric Series",
+                difficulty: "Easy",
+                explanation: "Each number is multiplied by 2 (doubled): 5×2=10, 10×2=20, 20×2=40, 40×2=80."
+            },
+            {
+                clue: "A family: A and B are married. C is son of A. D is A's brother. How is D related to C?",
+                answer: "Uncle",
+                options: ["Father", "Uncle", "Cousin", "Brother"],
+                category: "👥 Blood Relations",
+                difficulty: "Medium",
+                explanation: "A is C's parent. D is A's brother. The brother of one's parent is an Uncle."
+            },
+            {
+                clue: "What comes next in the sequence: 3, 6, 11, 18, 27, ?",
+                answer: "38",
+                options: ["36", "38", "40", "42"],
+                category: "🔢 Number Patterns",
+                difficulty: "Medium",
+                explanation: "Differences are consecutive odd numbers: +3, +5, +7, +9, +11. So 27 + 11 = 38."
+            },
+            {
+                clue: "How many triangles are inside a regular 5-pointed pentagram star?",
+                answer: "10",
+                options: ["5", "8", "10", "12"],
+                category: "📐 Geometry Logic",
+                difficulty: "Medium",
+                explanation: "A 5-pointed star contains 5 small outer acute triangles and 5 larger overlapping obtuse triangles, giving 10 total."
+            },
+            {
+                clue: "If today is Monday, what day of the week will it be exactly 61 days from now?",
+                answer: "Saturday",
+                options: ["Friday", "Saturday", "Sunday", "Thursday"],
+                category: "📅 Calendar Logic",
+                difficulty: "Medium",
+                explanation: "61 divided by 7 equals 8 weeks with a remainder of 5 days. Monday + 5 days = Saturday."
+            },
+            {
+                clue: "Doctor is to Hospital as Teacher is to: ?",
+                answer: "School",
+                options: ["Student", "School", "Book", "Class"],
+                category: "🧩 Analogy",
+                difficulty: "Easy",
+                explanation: "A Doctor's workplace is a Hospital; a Teacher's workplace is a School."
+            },
+            {
+                clue: "Look at the dual alternating series: 80, 10, 70, 15, 60, ?",
+                answer: "20",
+                options: ["20", "25", "50", "30"],
+                category: "🔢 Number Patterns",
+                difficulty: "Medium",
+                explanation: "There are two interleaved series: [80, 70, 60 (-10)] and [10, 15, 20 (+5)]. The next term is 15 + 5 = 20."
+            },
+            {
+                clue: "Pointing to a man, Sara said: 'His mother is the only daughter of my mother.' How is Sara related to the man?",
+                answer: "Mother",
+                options: ["Sister", "Mother", "Aunt", "Grandmother"],
+                category: "👥 Blood Relations",
+                difficulty: "Hard",
+                explanation: "'Only daughter of my mother' is Sara herself. So Sara is the man's mother."
+            },
+            {
+                clue: "Next prime number in sequence: 2, 3, 5, 7, 11, 13, ?",
+                answer: "17",
+                options: ["15", "17", "19", "21"],
+                category: "🔢 Prime Numbers",
+                difficulty: "Easy",
+                explanation: "The consecutive prime numbers are 2, 3, 5, 7, 11, 13, and the next prime is 17."
+            },
+            {
+                clue: "Cup is to Coffee as Bowl is to: ?",
+                answer: "Soup",
+                options: ["Dish", "Soup", "Spoon", "Food"],
+                category: "🧩 Analogy",
+                difficulty: "Easy",
+                explanation: "Coffee is consumed from a cup, just as soup is consumed from a bowl."
+            },
+            {
+                clue: "What comes next: 0, 7, 26, 63, 124, ?",
+                answer: "215",
+                options: ["180", "215", "216", "225"],
+                category: "🔢 Cubic Series",
+                difficulty: "Hard",
+                explanation: "Pattern is n³ - 1: 1³-1=0, 2³-1=7, 3³-1=26, 4³-1=63, 5³-1=124, 6³-1 = 216 - 1 = 215."
+            }
+        ];
+
+        /* ==========================================================================
+           SPEED MATH BLITZ QUESTION BANK (Arithmetic, Shortcuts, Algebra)
+           ========================================================================== */
+        const MATH_QUESTIONS = [
+            {
+                clue: "Calculate the product: 15 × 16",
+                answer: "240",
+                options: ["225", "240", "256", "230"],
+                category: "⚡ Fast Multiplication",
+                difficulty: "Easy",
+                explanation: "Mental shortcut: 15 × 16 = 15 × (15 + 1) = 225 + 15 = 240."
+            },
+            {
+                clue: "Evaluate: 25² - 24²",
+                answer: "49",
+                options: ["41", "49", "51", "1"],
+                category: "📐 Algebraic Identity",
+                difficulty: "Medium",
+                explanation: "Difference of squares formula: a² - b² = (a - b)(a + b) = (25 - 24)(25 + 24) = 1 × 49 = 49."
+            },
+            {
+                clue: "What is 35% of 240?",
+                answer: "84",
+                options: ["72", "80", "84", "96"],
+                category: "📊 Percentages",
+                difficulty: "Medium",
+                explanation: "10% of 240 is 24. 30% = 72. 5% = 12. Sum: 72 + 12 = 84."
+            },
+            {
+                clue: "Solve for x: 4x + 12 = 48",
+                answer: "9",
+                options: ["8", "9", "10", "12"],
+                category: "🧮 Linear Equations",
+                difficulty: "Easy",
+                explanation: "4x = 48 - 12 = 36 → x = 36 / 4 = 9."
+            },
+            {
+                clue: "What is the square root of 1024 (√1024)?",
+                answer: "32",
+                options: ["28", "32", "34", "36"],
+                category: "🔢 Roots & Powers",
+                difficulty: "Medium",
+                explanation: "30² = 900 and 32² = 1024. Also 2¹⁰ = 1024, so √(2¹⁰) = 2⁵ = 32."
+            },
+            {
+                clue: "Evaluate using Order of Operations (PEMDAS): 12 + 6 ÷ 2 × 3 - 4",
+                answer: "17",
+                options: ["17", "23", "11", "15"],
+                category: "⚡ Order of Operations",
+                difficulty: "Hard",
+                explanation: "Division/Multiplication left-to-right: 6 ÷ 2 = 3, then 3 × 3 = 9. Then 12 + 9 - 4 = 21 - 4 = 17."
+            },
+            {
+                clue: "What is 2 to the 7th power (2⁷)?",
+                answer: "128",
+                options: ["64", "128", "256", "512"],
+                category: "🔢 Powers of Two",
+                difficulty: "Easy",
+                explanation: "2¹=2, 2²=4, 2³=8, 2⁴=16, 2⁵=32, 2⁶=64, 2⁷ = 128."
+            },
+            {
+                clue: "What is 45 squared (45²)?",
+                answer: "2025",
+                options: ["1925", "2025", "2125", "2250"],
+                category: "⚡ Vedic Math Trick",
+                difficulty: "Medium",
+                explanation: "Vedic trick for numbers ending in 5: First digits 4 × (4+1) = 20, followed by 25 → 2025."
+            },
+            {
+                clue: "If an item costs $80 after a 20% discount, what was the original price?",
+                answer: "$100",
+                options: ["$96", "$100", "$105", "$110"],
+                category: "💰 Commercial Math",
+                difficulty: "Medium",
+                explanation: "Sale price = 80% of original. Original = $80 / 0.80 = $100."
+            },
+            {
+                clue: "Find the arithmetic mean (average) of: 12, 18, 24, 30, 36",
+                answer: "24",
+                options: ["20", "24", "26", "28"],
+                category: "📊 Statistics",
+                difficulty: "Easy",
+                explanation: "For an arithmetic sequence with symmetric spacing, the mean is the middle number = 24."
+            },
+            {
+                clue: "What is the cube root of 216 (∛216)?",
+                answer: "6",
+                options: ["4", "5", "6", "7"],
+                category: "🔢 Cube Roots",
+                difficulty: "Easy",
+                explanation: "6 × 6 × 6 = 36 × 6 = 216."
+            },
+            {
+                clue: "Calculate: 99 × 7",
+                answer: "693",
+                options: ["683", "693", "703", "673"],
+                category: "⚡ Speed Arithmetic",
+                difficulty: "Easy",
+                explanation: "Shortcut: (100 - 1) × 7 = 700 - 7 = 693."
+            },
+            {
+                clue: "What is 15% of 800?",
+                answer: "120",
+                options: ["110", "120", "130", "140"],
+                category: "📊 Percentages",
+                difficulty: "Easy",
+                explanation: "10% of 800 = 80, 5% of 800 = 40. Total = 80 + 40 = 120."
+            }
+        ];
+
+        /* ==========================================================================
+           GAME ENGINE & STATE MANAGEMENT
+           ========================================================================== */
+        let currentMode = 'logic'; // 'logic' or 'math'
+        let currentPool = [];
+        let currentIndex = 0;
+        let currentQ = null;
+        let totalQuestions = 10;
+        let score = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let correctCount = 0;
+        let isAnswered = false;
+
+        // Timer Configuration
+        let timerInterval = null;
+        let maxTime = 20;
+        let timeLeft = 20;
+        const CIRCLE_CIRCUMFERENCE = 138;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const modeParam = urlParams.get('mode');
+            if (modeParam === 'math') {
+                currentMode = 'math';
+            }
+
+            updateSoundIcon();
+            loadStorageStats();
+            initGame();
+
+            window.addEventListener('keydown', handleGlobalKeydown);
+        });
+
+        function loadStorageStats() {
+            const savedScore = parseInt(localStorage.getItem(currentMode === 'logic' ? 'tf_logic_score' : 'tf_math_score')) || 0;
+            const savedBestStreak = parseInt(localStorage.getItem('tf_best_streak')) || 0;
+            bestStreak = savedBestStreak;
+            document.getElementById('currentScore').textContent = savedScore;
+        }
+
+        function switchMode(mode) {
+            if (currentMode === mode) return;
+            currentMode = mode;
+            if (window.tfAudio) tfAudio.playPop();
+
+            document.getElementById('tabLogic').classList.toggle('active', mode === 'logic');
+            document.getElementById('tabMath').classList.toggle('active', mode === 'math');
+            document.getElementById('tabMath').classList.toggle('tab-math', mode === 'math');
+
+            initGame();
+        }
+
+        function toggleGameMode() {
+            switchMode(currentMode === 'logic' ? 'math' : 'logic');
+            closeModal();
+        }
+
+        function initGame() {
+            let baseList = currentMode === 'logic' ? [...LOGIC_QUESTIONS] : [...MATH_QUESTIONS];
+            shuffleArray(baseList);
+            currentPool = baseList.slice(0, totalQuestions);
+
+            maxTime = currentMode === 'logic' ? 20 : 15;
+            currentIndex = 0;
+            score = 0;
+            streak = 0;
+            correctCount = 0;
+            isAnswered = false;
+
+            document.getElementById('currentStreak').textContent = '0';
+            document.getElementById('btnSwitchModeText').textContent = currentMode === 'logic' ? 'Switch to Math Blitz' : 'Switch to Logic Matrix';
+            
+            closeModal();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            if (currentIndex >= currentPool.length) {
+                endRound();
+                return;
+            }
+
+            isAnswered = false;
+            currentQ = currentPool[currentIndex];
+
+            document.getElementById('explanationCard').style.display = 'none';
+            document.getElementById('manualInput').value = '';
+            document.getElementById('manualInput').disabled = false;
+            document.getElementById('qCounter').textContent = `Q: ${currentIndex + 1} / ${currentPool.length}`;
+            document.getElementById('categoryChip').innerHTML = `<i class="fa-solid fa-tag"></i> ${currentQ.category}`;
+            document.getElementById('difficultyChip').textContent = currentQ.difficulty;
+            document.getElementById('questionText').textContent = currentQ.clue;
+
+            const optButtons = document.querySelectorAll('.option-btn');
+            optButtons.forEach((btn, idx) => {
+                btn.className = 'option-btn';
+                btn.disabled = false;
+                const label = document.getElementById(`opt${idx}`);
+                if (currentQ.options && currentQ.options[idx] !== undefined) {
+                    label.textContent = currentQ.options[idx];
+                    btn.style.display = 'flex';
+                } else {
+                    btn.style.display = 'none';
+                }
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = maxTime;
+            updateTimerDisplay();
+
+            const timerBox = document.getElementById('timerCircleBox');
+            timerBox.classList.remove('timer-danger');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 5 && timeLeft > 0) {
+                    timerBox.classList.add('timer-danger');
+                    if (window.tfAudio) tfAudio.playWarningTick();
+                } else if (timeLeft > 5) {
+                    if (window.tfAudio) tfAudio.playTick();
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerSeconds').textContent = timeLeft;
+            const progressCircle = document.getElementById('timerProgressCircle');
+            const fraction = timeLeft / maxTime;
+            const offset = CIRCLE_CIRCUMFERENCE - (fraction * CIRCLE_CIRCUMFERENCE);
+            progressCircle.style.strokeDashoffset = offset;
+        }
+
+        function selectOption(index) {
+            if (isAnswered) return;
+            isAnswered = true;
+            clearInterval(timerInterval);
+
+            const chosenText = currentQ.options[index];
+            evaluateAnswer(chosenText, index);
+        }
+
+        function submitManualInput() {
+            if (isAnswered) return;
+            const val = document.getElementById('manualInput').value.trim();
+            if (!val) return;
+
+            isAnswered = true;
+            clearInterval(timerInterval);
+            evaluateAnswer(val, -1);
+        }
+
+        function evaluateAnswer(userAnswer, optionIndex) {
+            const isCorrect = normalizeText(userAnswer) === normalizeText(currentQ.answer);
+            const optButtons = document.querySelectorAll('.option-btn');
+
+            optButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                const optText = currentQ.options[idx];
+                if (normalizeText(optText) === normalizeText(currentQ.answer)) {
+                    btn.classList.add('correct');
+                } else if (idx === optionIndex && !isCorrect) {
+                    btn.classList.add('wrong');
+                } else {
+                    btn.classList.add('dimmed');
+                }
+            });
+
+            document.getElementById('manualInput').disabled = true;
+
+            if (isCorrect) {
+                if (window.tfAudio) tfAudio.playCorrect();
+                correctCount++;
+                streak++;
+                if (streak > bestStreak) {
+                    bestStreak = streak;
+                    localStorage.setItem('tf_best_streak', bestStreak);
+                }
+
+                const streakMultiplier = streak >= 5 ? 2.5 : streak >= 3 ? 1.5 : 1.0;
+                const pointsGained = Math.round((100 + (timeLeft * 10)) * streakMultiplier);
+                score += pointsGained;
+
+                syncScore(pointsGained);
+
+                if (streak >= 3) {
+                    showStreakToast(`${streak}X COMBO! 🔥 +${pointsGained} PTS`);
+                }
+
+                showExplanation(true, `+${pointsGained} Points!`);
+            } else {
+                if (window.tfAudio) tfAudio.playWrong();
+                streak = 0;
+                showExplanation(false, 'Incorrect');
+            }
+
+            document.getElementById('currentStreak').textContent = streak;
+            document.getElementById('currentScore').textContent = score;
+        }
+
+        function handleTimeOut() {
+            if (isAnswered) return;
+            isAnswered = true;
+            if (window.tfAudio) tfAudio.playWrong();
+            streak = 0;
+            document.getElementById('currentStreak').textContent = '0';
+
+            const optButtons = document.querySelectorAll('.option-btn');
+            optButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                const optText = currentQ.options[idx];
+                if (normalizeText(optText) === normalizeText(currentQ.answer)) {
+                    btn.classList.add('correct');
+                } else {
+                    btn.classList.add('dimmed');
+                }
+            });
+
+            document.getElementById('manualInput').disabled = true;
+            showExplanation(false, "Time's Up!");
+        }
+
+        function showExplanation(isCorrect, statusText) {
+            const expCard = document.getElementById('explanationCard');
+            const statusBadge = document.getElementById('expStatusBadge');
+            const expBody = document.getElementById('explanationBody');
+
+            statusBadge.innerHTML = isCorrect 
+                ? `<span style="color: #34d399;"><i class="fa-solid fa-circle-check"></i> Correct! (${statusText})</span>`
+                : `<span style="color: #fb7185;"><i class="fa-solid fa-circle-xmark"></i> ${statusText}</span>`;
+
+            expBody.innerHTML = `
+                <div style="margin-bottom: 8px;"><strong>Correct Answer:</strong> <span style="color: #38bdf8; font-weight: 800;">${currentQ.answer}</span></div>
+                <div>${currentQ.explanation}</div>
+            `;
+
+            expCard.style.display = 'flex';
+        }
+
+        function advanceNextQuestion() {
+            if (window.tfAudio) tfAudio.playPop();
+            currentIndex++;
+            renderQuestion();
+        }
+
+        function syncScore(pointsAdded) {
+            const storageKey = currentMode === 'logic' ? 'tf_logic_score' : 'tf_math_score';
+            const currentStored = parseInt(localStorage.getItem(storageKey)) || 0;
+            localStorage.setItem(storageKey, currentStored + pointsAdded);
+
+            const played = parseInt(localStorage.getItem('tf_games_played')) || 0;
+            localStorage.setItem('tf_games_played', played + 1);
+        }
+
+        function showStreakToast(text) {
+            const toast = document.getElementById('streakToast');
+            document.getElementById('streakToastText').textContent = text;
+            toast.style.display = 'flex';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 2500);
+        }
+
+        function endRound() {
+            clearInterval(timerInterval);
+            if (window.tfAudio) tfAudio.playWin();
+
+            const accuracy = Math.round((correctCount / totalQuestions) * 100);
+            document.getElementById('modalFinalScore').textContent = score;
+            document.getElementById('modalAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('modalBestStreak').textContent = bestStreak;
+
+            if (accuracy >= 80) {
+                document.getElementById('modalTitle').textContent = "🌟 Master Mind!";
+                document.getElementById('modalDesc').textContent = `Incredible agility! You conquered ${correctCount} out of ${totalQuestions} challenges with flying colors.`;
+                triggerConfetti();
+            } else {
+                document.getElementById('modalTitle').textContent = "Round Complete!";
+                document.getElementById('modalDesc').textContent = `Good effort! You answered ${correctCount} out of ${totalQuestions} questions correctly. Keep practicing to build speed!`;
+            }
+
+            document.getElementById('summaryModal').style.display = 'flex';
+        }
+
+        function restartGame() {
+            if (window.tfAudio) tfAudio.playPop();
+            initGame();
+        }
+
+        function closeModal() {
+            document.getElementById('summaryModal').style.display = 'none';
+        }
+
+        function handleGlobalKeydown(e) {
+            if (e.target.tagName === 'INPUT') return;
+
+            if (e.key === ' ' || e.key === 'Enter') {
+                if (document.getElementById('explanationCard').style.display === 'flex') {
+                    advanceNextQuestion();
+                    e.preventDefault();
+                    return;
+                }
+            }
+
+            if (!isAnswered) {
+                if (['1', 'a', 'A'].includes(e.key)) selectOption(0);
+                if (['2', 'b', 'B'].includes(e.key)) selectOption(1);
+                if (['3', 'c', 'C'].includes(e.key)) selectOption(2);
+                if (['4', 'd', 'D'].includes(e.key)) selectOption(3);
+            }
+        }
+
+        function handleInputKey(e) {
+            if (e.key === 'Enter') {
+                submitManualInput();
+            }
+        }
+
+        function toggleMuteSound() {
+            if (window.tfAudio) {
+                const isMuted = tfAudio.toggleMute();
+                updateSoundIcon();
+                if (!isMuted) tfAudio.playPop();
+            }
+        }
+
+        function updateSoundIcon() {
+            const icon = document.getElementById('soundIcon');
+            const isMuted = localStorage.getItem('tf_game_muted') === 'true';
+            if (icon) {
+                if (isMuted) {
+                    icon.className = 'fa-solid fa-volume-xmark';
+                    icon.style.color = '#94a3b8';
+                } else {
+                    icon.className = 'fa-solid fa-volume-high';
+                    icon.style.color = '#38bdf8';
+                }
+            }
+        }
+
+        function normalizeText(str) {
+            return String(str || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+        }
+
+        function triggerConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#06b6d4', '#6366f1', '#8b5cf6', '#10b981', '#f59e0b', '#ec4899'];
+
+            for (let i = 0; i < 90; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * (canvas.height * 0.4),
+                    w: Math.random() * 10 + 4,
+                    h: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 6,
+                    vy: Math.random() * 4 + 3,
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 10
+                });
+            }
+
+            let frames = 0;
+            function render() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vrot;
+                });
+
+                frames++;
+                if (frames < 120) {
+                    requestAnimationFrame(render);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            render();
+        }
+    </script>
+</body>
+</html>

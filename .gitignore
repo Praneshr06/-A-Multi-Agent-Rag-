@@ -1,0 +1,20 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+/include/config.php
+
+# Local database dump may contain student and account records
+/dbcaiwl.sql
+
+# Uploaded learning materials and user files
+/admin/modules/lesson/files/*
+!/admin/modules/lesson/files/.gitkeep
+/files/*
+!/files/.gitkeep
+
+# Runtime logs and OS/editor files
+*.log
+error_log
+.DS_Store
+Thumbs.db
